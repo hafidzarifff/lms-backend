@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class EportalSsoController extends Controller
@@ -85,7 +86,9 @@ class EportalSsoController extends Controller
         // otomatis saat pertama kali login, mengikuti role institusional
         // dari E-Portal.
         if (!$user) {
-            $role = match ($ssoUser['institutional_role'] ?? null) {
+            $institutionalRole = strtolower(trim($ssoUser['institutional_role'] ?? ''));
+
+            $role = match ($institutionalRole) {
                 'admin' => RolePengguna::Admin,
                 'dosen' => RolePengguna::Dosen,
                 'mahasiswa' => RolePengguna::Mahasiswa,
@@ -93,6 +96,11 @@ class EportalSsoController extends Controller
             };
 
             if (!$role) {
+                Log::warning('SSO E-Portal: institutional_role tidak dikenali', [
+                    'email' => $email,
+                    'institutional_role' => $ssoUser['institutional_role'] ?? null,
+                ]);
+
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Role E-Portal Anda belum didukung di sistem LMS. Hubungi Admin.',
