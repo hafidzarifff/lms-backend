@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MasterKelas;
-use App\Models\MasterMataKuliah;
+use App\Models\MasterKursus;
 use App\Models\Pengguna;
 use App\Models\Sertifikat;
 use App\Models\ForumDiskusi;
 use App\Models\SesiPertemuan;
-use App\Models\JadwalPerkuliahan;
+use App\Models\JadwalKursus;
 use App\Models\PesertaKelas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +30,7 @@ class DashboardController extends Controller
                                      ->where('status_persetujuan', 'Disetujui')
                                      ->count(),
             'kelas'       => MasterKelas::count(),
-            'mata_kuliah' => MasterMataKuliah::count(),
+            'mata_kuliah' => MasterKursus::count(),
             'sertifikat'  => Sertifikat::count(),
         ];
 
@@ -65,20 +65,20 @@ class DashboardController extends Controller
      */
     public function dosenStats($id_dosen): JsonResponse
     {
-        // Total mahasiswa (unik) yang mendaftar di kelas-kelas yang diajar Dosen ini
-        $totalMahasiswa = PesertaKelas::join('jadwal_perkuliahan', 'peserta_kelas.id_jadwal', '=', 'jadwal_perkuliahan.id_jadwal')
-            ->where('jadwal_perkuliahan.id_dosen', $id_dosen)
+        // Total peserta (unik) yang mendaftar di kelas-kelas yang diajar Pengajar ini
+        $totalMahasiswa = PesertaKelas::join('jadwal_kursus', 'peserta_kelas.id_jadwal', '=', 'jadwal_kursus.id_jadwal')
+            ->where('jadwal_kursus.id_dosen', $id_dosen)
             ->distinct('peserta_kelas.id_peserta')
             ->count('peserta_kelas.id_peserta');
 
-        // Jumlah Mata Kuliah & Kelas Aktif
-        $jadwalAktif = JadwalPerkuliahan::where('id_dosen', $id_dosen)->get();
+        // Jumlah Kursus & Kelas Aktif
+        $jadwalAktif = JadwalKursus::where('id_dosen', $id_dosen)->get();
         $mataKuliahAktif = $jadwalAktif->pluck('id_mk')->unique()->count();
         $kelasAktif = $jadwalAktif->pluck('id_kelas')->unique()->count();
 
         // Sertifikat Perlu Verifikasi
-        $sertifikatPerluVerifikasi = PesertaKelas::join('jadwal_perkuliahan', 'peserta_kelas.id_jadwal', '=', 'jadwal_perkuliahan.id_jadwal')
-            ->where('jadwal_perkuliahan.id_dosen', $id_dosen)
+        $sertifikatPerluVerifikasi = PesertaKelas::join('jadwal_kursus', 'peserta_kelas.id_jadwal', '=', 'jadwal_kursus.id_jadwal')
+            ->where('jadwal_kursus.id_dosen', $id_dosen)
             ->where('peserta_kelas.status_kelayakan', 'Belum Ditentukan')
             ->count();
 

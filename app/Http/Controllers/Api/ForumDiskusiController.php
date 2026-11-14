@@ -77,8 +77,8 @@ class ForumDiskusiController extends Controller
 
         $perPage = $request->input('per_page', 100);
 
-        // Ambil semua id_jadwal yang diajar oleh Dosen
-        $jadwalIds = \App\Models\JadwalPerkuliahan::where('id_dosen', Auth::id())
+        // Ambil semua id_jadwal yang diajar oleh Pengajar
+        $jadwalIds = \App\Models\JadwalKursus::where('id_dosen', Auth::id())
             ->pluck('id_jadwal');
 
         // Ambil semua id_sesi dari jadwal-jadwal tersebut
@@ -170,7 +170,7 @@ class ForumDiskusiController extends Controller
             $pengirim = Auth::user();
             $pengirimName = $pengirim->nama_lengkap ?? 'Seseorang';
             $nomorInduk = $pengirim->nomor_induk ? " ({$pengirim->nomor_induk})" : "";
-            $matkulName = $sesi->jadwalPerkuliahan->mataKuliah->nama_mk ?? 'Mata Kuliah';
+            $matkulName = $sesi->jadwalPerkuliahan->mataKuliah->nama_mk ?? 'Kursus';
             
             foreach($targetUserIds as $targetId) {
                 $notifikasiData[] = [

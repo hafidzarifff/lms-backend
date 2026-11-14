@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EnrollKelasRequest;
 use App\Enums\RolePengguna;
-use App\Models\JadwalPerkuliahan;
+use App\Models\JadwalKursus;
 use App\Models\PesertaKelas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,14 +13,7 @@ use Illuminate\Http\Request;
 class PesertaKelasController extends Controller
 {
     /**
-     * Enrollment mahasiswa ke jadwal perkuliahan menggunakan token.
-     *
-     * Alur:
-     * 1. Validasi input token_enrollment (via EnrollKelasRequest).
-     * 2. Cek apakah user yang login memiliki role 'Mahasiswa'.
-     * 3. Cari jadwal berdasarkan token yang di-uppercase-kan.
-     * 4. Cek apakah mahasiswa sudah terdaftar di jadwal tersebut (duplikat).
-     * 5. Insert data peserta_kelas dengan nilai default.
+     * Enrollment peserta ke jadwal kursus menggunakan token.
      *
      * @param  EnrollKelasRequest  $request
      * @return JsonResponse
@@ -29,32 +22,25 @@ class PesertaKelasController extends Controller
     {
         $user = $request->user();
 
-        // ============================================================
-        // Pengecekan Role: Hanya mahasiswa yang boleh melakukan enrollment
-        // ============================================================
         if ($user->role !== RolePengguna::Mahasiswa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya pengguna dengan role Mahasiswa yang dapat melakukan enrollment.',
+                'message' => 'Hanya pengguna dengan role Peserta yang dapat melakukan enrollment.',
                 'data'    => null,
             ], 403);
         }
 
-        // ============================================================
-        // Pencarian jadwal berdasarkan token enrollment
-        // Token di-uppercase-kan untuk memastikan konsistensi pencarian
-        // ============================================================
         $tokenInput = strtoupper($request->validated()['token_enrollment']);
         $idJadwalInput = $request->validated()['id_jadwal'];
 
-        $jadwal = JadwalPerkuliahan::where('token_enrollment', $tokenInput)
+        $jadwal = JadwalKursus::where('token_enrollment', $tokenInput)
                     ->where('id_jadwal', $idJadwalInput)
                     ->first();
 
         if (!$jadwal) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token enrollment tidak valid untuk mata kuliah ini.',
+                'message' => 'Token enrollment tidak valid untuk kursus ini.',
                 'data'    => null,
             ], 404);
         }
@@ -111,24 +97,16 @@ class PesertaKelasController extends Controller
      */
     public function pesertaByJadwal(string $id_jadwal): JsonResponse
     {
-        // ============================================================
-        // Validasi: Pastikan jadwal yang diminta benar-benar ada
-        // ============================================================
-        $jadwal = JadwalPerkuliahan::find($id_jadwal);
+        $jadwal = JadwalKursus::find($id_jadwal);
 
         if (!$jadwal) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data jadwal perkuliahan tidak ditemukan.',
+                'message' => 'Data jadwal kursus tidak ditemukan.',
                 'data'    => null,
             ], 404);
         }
 
-        // ============================================================
-        // Eager Loading relasi mahasiswa dengan select kolom spesifik
-        // Hanya mengambil id_user, nama_lengkap, nomor_induk, email
-        // untuk efisiensi query dan keamanan data
-        // ============================================================
         $peserta = PesertaKelas::where('id_jadwal', $id_jadwal)
             ->with(['mahasiswa:id_user,nama_lengkap,nomor_induk,email'])
             ->orderBy('tanggal_daftar', 'asc')
@@ -142,20 +120,19 @@ class PesertaKelasController extends Controller
     }
 
     /**
-     * Mengambil data progres peserta untuk halaman Monitoring Progres Dosen.
-     * Mengembalikan data lengkap dengan kalkulasi persentase dan log aktivitas.
+     * Mengambil data progres peserta untuk halaman Monitoring Progres Pengajar.
      *
      * @param  string  $id_jadwal
      * @return JsonResponse
      */
     public function monitoringProgres(string $id_jadwal): JsonResponse
     {
-        $jadwal = JadwalPerkuliahan::find($id_jadwal);
+        $jadwal = JadwalKursus::find($id_jadwal);
 
         if (!$jadwal) {
             return response()->json([
                 'success' => false,
-                'message' => 'Data jadwal perkuliahan tidak ditemukan.',
+                'message' => 'Data jadwal kursus tidak ditemukan.',
                 'data'    => null,
             ], 404);
         }
@@ -243,8 +220,8 @@ class PesertaKelasController extends Controller
     {
         $user = $request->user();
 
-        // Cari jadwal yang diajar oleh dosen ini
-        $jadwalIds = \App\Models\JadwalPerkuliahan::where('id_dosen', $user->id_user)
+        // Cari jadwal yang diajar oleh pengajar ini
+        $jadwalIds = JadwalKursus::where('id_dosen', $user->id_user)
             ->pluck('id_jadwal');
 
         $peserta = PesertaKelas::whereIn('id_jadwal', $jadwalIds)
@@ -301,7 +278,7 @@ class PesertaKelasController extends Controller
                 'nama' => $p->mahasiswa?->nama_lengkap ?? 'Tanpa Nama',
                 'fakultas' => $p->mahasiswa?->fakultas ?? '-',
                 'prodi' => $p->mahasiswa?->prodi ?? '-',
-                'mataKuliah' => ($p->jadwal?->mataKuliah?->nama_mk ?? 'Mata Kuliah') . ' - ' . ($p->jadwal?->kelas?->nama_kelas ?? 'Kelas'),
+                'mataKuliah' => ($p->jadwal?->mataKuliah?->nama_mk ?? 'Kursus') . ' - ' . ($p->jadwal?->kelas?->nama_kelas ?? 'Kelas'),
                 'kehadiran' => $jumlahHadir . ' / ' . $totalSesi,
                 'tugas' => $totalTugasDinilai . ' / ' . $totalTugas,
                 'nilaiAkhir' => number_format((float)$rataRata, 2, '.', ''),

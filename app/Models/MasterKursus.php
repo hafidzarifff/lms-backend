@@ -7,14 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
-class MasterMataKuliah extends Model
+class MasterKursus extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Nama tabel yang digunakan oleh model ini.
      */
-    protected $table = 'master_mata_kuliah';
+    protected $table = 'master_kursus';
 
     /**
      * Primary key menggunakan UUID (bukan auto-increment integer).
@@ -31,23 +31,6 @@ class MasterMataKuliah extends Model
     protected $fillable = [
         'kode_mk',
         'nama_mk',
-        'sks',
         'deskripsi',
-        'semester',
-        'fakultas',
-        'prodi',
     ];
-
-    /**
-     * Casting tipe data kolom.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'sks' => 'integer',
-            'semester' => 'integer',
-        ];
-    }
 }

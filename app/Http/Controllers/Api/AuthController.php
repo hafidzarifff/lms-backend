@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegisterDosenRequest;
-use App\Http\Requests\RegisterMahasiswaRequest;
+use App\Http\Requests\RegisterPengajarRequest;
+use App\Http\Requests\RegisterPesertaRequest;
 use Illuminate\Http\Request;
 use App\Models\Pengguna;
 use Illuminate\Support\Facades\Hash;
@@ -130,12 +130,12 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses registrasi manual khusus Dosen.
+     * Proses registrasi manual khusus Pengajar.
      * Akun yang terdaftar akan menunggu verifikasi Admin sebelum bisa login.
      */
-    public function registerDosen(RegisterDosenRequest $request)
+    public function registerDosen(RegisterPengajarRequest $request)
     {
-        // 1. Ambil data yang sudah tervalidasi oleh RegisterDosenRequest
+        // 1. Ambil data yang sudah tervalidasi oleh RegisterPengajarRequest
         $validated = $request->validated();
 
         // 2. Generate UUID untuk primary key
@@ -144,7 +144,7 @@ class AuthController extends Controller
         // 3. Hash password sebelum disimpan ke database
         $hashedPassword = Hash::make($validated['password']);
 
-        // 4. Simpan data dosen baru ke tabel pengguna
+        // 4. Simpan data pengajar baru ke tabel pengguna
         $pengguna = Pengguna::create([
             'id_user'             => $uuid,
             'nama_lengkap'        => $validated['nama_lengkap'],
@@ -170,10 +170,9 @@ class AuthController extends Controller
     }
 
     /**
-     * Proses registrasi manual khusus Mahasiswa.
-     * Akun yang terdaftar akan menunggu verifikasi Admin sebelum bisa login.
+     * Proses registrasi manual khusus Peserta.
      */
-    public function registerMahasiswa(RegisterMahasiswaRequest $request)
+    public function registerMahasiswa(RegisterPesertaRequest $request)
     {
         $validated = $request->validated();
         $uuid = Str::uuid()->toString();

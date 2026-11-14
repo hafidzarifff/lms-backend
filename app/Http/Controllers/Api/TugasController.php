@@ -7,7 +7,7 @@ use App\Http\Requests\StoreTugasRequest;
 use App\Http\Requests\UpdateTugasRequest;
 use App\Models\Tugas;
 use App\Models\SesiPertemuan;
-use App\Models\JadwalPerkuliahan;
+use App\Models\JadwalKursus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -56,12 +56,12 @@ class TugasController extends Controller
      */
     public function getByJadwal(\Illuminate\Http\Request $request, string $id_jadwal): JsonResponse
     {
-        $jadwal = JadwalPerkuliahan::find($id_jadwal);
+        $jadwal = JadwalKursus::find($id_jadwal);
 
         if (!$jadwal) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Jadwal perkuliahan tidak ditemukan.',
+                'message' => 'Jadwal kursus tidak ditemukan.',
             ], 404);
         }
 

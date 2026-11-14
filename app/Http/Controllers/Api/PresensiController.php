@@ -170,7 +170,7 @@ class PresensiController extends Controller
     {
         $request->validate([
             'id_peserta' => 'required|uuid|exists:peserta_kelas,id_peserta',
-            'id_jadwal' => 'required|uuid|exists:jadwal_perkuliahan,id_jadwal',
+            'id_jadwal' => 'required|uuid|exists:jadwal_kursus,id_jadwal',
         ]);
 
         // Get semua sesi untuk jadwal ini
@@ -209,7 +209,7 @@ class PresensiController extends Controller
     public function rekapKehadiran(Request $request): JsonResponse
     {
         $request->validate([
-            'id_jadwal' => 'required|uuid|exists:jadwal_perkuliahan,id_jadwal',
+            'id_jadwal' => 'required|uuid|exists:jadwal_kursus,id_jadwal',
         ]);
 
         // Get semua peserta untuk jadwal ini

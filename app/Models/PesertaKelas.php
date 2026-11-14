@@ -59,12 +59,12 @@ class PesertaKelas extends Model
     // ============================================================
 
     /**
-     * Relasi ke tabel jadwal_perkuliahan.
-     * Menghubungkan id_jadwal di peserta_kelas dengan id_jadwal di jadwal_perkuliahan.
+     * Relasi ke tabel jadwal_kursus.
+     * Menghubungkan id_jadwal di peserta_kelas dengan id_jadwal di jadwal_kursus.
      */
     public function jadwal(): BelongsTo
     {
-        return $this->belongsTo(JadwalPerkuliahan::class, 'id_jadwal', 'id_jadwal');
+        return $this->belongsTo(JadwalKursus::class, 'id_jadwal', 'id_jadwal');
     }
 
     /**

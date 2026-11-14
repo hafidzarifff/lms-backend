@@ -27,7 +27,7 @@ class EnrollKelasRequest extends FormRequest
     {
         return [
             'token_enrollment' => ['required', 'string', 'size:6'],
-            'id_jadwal'        => ['required', 'string', 'exists:jadwal_perkuliahan,id_jadwal'],
+            'id_jadwal'        => ['required', 'string', 'exists:jadwal_kursus,id_jadwal'],
         ];
     }
 

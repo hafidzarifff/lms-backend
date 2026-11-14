@@ -2,17 +2,16 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class StoreMahasiswaRequest extends FormRequest
+class UpdatePesertaRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        // Mengizinkan request ini dijalankan (biasanya diset true untuk API jika auth dihandle oleh middleware)
         return true;
     }
 
@@ -23,17 +22,24 @@ class StoreMahasiswaRequest extends FormRequest
      */
     public function rules(): array
     {
+        $userId = $this->route('id') ?? $this->route('mahasiswa');
+
         return [
             'nama_lengkap' => ['required', 'string', 'max:300'],
-            'nomor_induk'  => ['required', 'string', 'unique:pengguna,nomor_induk'],
+            'nomor_induk'  => [
+                'required',
+                'string',
+                Rule::unique('pengguna', 'nomor_induk')->ignore($userId, 'id_user')
+            ],
             'fakultas'     => ['required', 'string', 'max:100'],
             'prodi'        => ['required', 'string', 'max:100'],
             'angkatan'     => ['required', 'string', 'min:4', 'max:4'],
+            'status_aktif' => ['required', 'boolean'],
         ];
     }
 
     /**
-     * Menyesuaikan pesan error agar lebih informatif (opsional tapi disarankan)
+     * Menyesuaikan pesan error agar lebih informatif.
      */
     public function messages(): array
     {
@@ -47,6 +53,8 @@ class StoreMahasiswaRequest extends FormRequest
             'angkatan.required'     => 'Angkatan wajib diisi.',
             'angkatan.min'          => 'Angkatan minimal 4 karakter.',
             'angkatan.max'          => 'Angkatan maksimal 4 karakter.',
+            'status_aktif.required' => 'Status aktif wajib diisi.',
+            'status_aktif.boolean'  => 'Status aktif harus berupa true atau false.',
         ];
     }
 }

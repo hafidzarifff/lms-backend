@@ -9,14 +9,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class JadwalPerkuliahan extends Model
+class JadwalKursus extends Model
 {
     use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Nama tabel yang digunakan oleh model ini.
      */
-    protected $table = 'jadwal_perkuliahan';
+    protected $table = 'jadwal_kursus';
 
     /**
      * Primary key menggunakan UUID (bukan auto-increment integer).
@@ -34,11 +34,6 @@ class JadwalPerkuliahan extends Model
         'id_mk',
         'id_kelas',
         'id_dosen',
-        'sks',
-        'fakultas',
-        'prodi',
-        'tahun',
-        'semester',
         'hari',
         'waktu_mulai',
         'waktu_berakhir',
@@ -56,8 +51,6 @@ class JadwalPerkuliahan extends Model
     protected function casts(): array
     {
         return [
-            'sks' => 'integer',
-            'semester' => 'integer',
             'akses_bebas' => 'boolean',
         ];
     }
@@ -67,17 +60,25 @@ class JadwalPerkuliahan extends Model
     // ============================================================
 
     /**
-     * Relasi ke tabel master_mata_kuliah.
-     * Menghubungkan id_mk di jadwal dengan id_mk di master_mata_kuliah.
+     * Relasi ke tabel master_kursus.
+     * Menghubungkan id_mk di jadwal_kursus dengan id_mk di master_kursus.
      */
     public function mataKuliah(): BelongsTo
     {
-        return $this->belongsTo(MasterMataKuliah::class, 'id_mk', 'id_mk');
+        return $this->belongsTo(MasterKursus::class, 'id_mk', 'id_mk');
+    }
+
+    /**
+     * Alias relasi kursus ke tabel master_kursus.
+     */
+    public function kursus(): BelongsTo
+    {
+        return $this->belongsTo(MasterKursus::class, 'id_mk', 'id_mk');
     }
 
     /**
      * Relasi ke tabel master_kelas.
-     * Menghubungkan id_kelas di jadwal dengan id_kelas di master_kelas.
+     * Menghubungkan id_kelas di jadwal_kursus dengan id_kelas di master_kelas.
      */
     public function kelas(): BelongsTo
     {
@@ -85,8 +86,8 @@ class JadwalPerkuliahan extends Model
     }
 
     /**
-     * Relasi ke tabel pengguna (khusus Dosen).
-     * Menghubungkan id_dosen di jadwal dengan id_user di pengguna.
+     * Relasi ke tabel pengguna (Pengajar/Dosen).
+     * Menghubungkan id_dosen di jadwal_kursus dengan id_user di pengguna.
      */
     public function dosen(): BelongsTo
     {
@@ -94,8 +95,16 @@ class JadwalPerkuliahan extends Model
     }
 
     /**
+     * Alias relasi pengajar ke tabel pengguna.
+     */
+    public function pengajar(): BelongsTo
+    {
+        return $this->belongsTo(Pengguna::class, 'id_dosen', 'id_user');
+    }
+
+    /**
      * Relasi ke tabel peserta_kelas.
-     * Satu jadwal dapat memiliki banyak peserta (mahasiswa yang terdaftar).
+     * Satu jadwal kursus dapat memiliki banyak peserta yang terdaftar.
      */
     public function pesertaKelas(): HasMany
     {
@@ -104,7 +113,7 @@ class JadwalPerkuliahan extends Model
 
     /**
      * Relasi ke tabel sesi_pertemuan.
-     * Satu jadwal dapat memiliki banyak sesi pertemuan.
+     * Satu jadwal kursus dapat memiliki banyak sesi pertemuan.
      */
     public function sesiPertemuan(): HasMany
     {

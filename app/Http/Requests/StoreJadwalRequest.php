@@ -24,38 +24,25 @@ class StoreJadwalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // ID Mata Kuliah wajib diisi, format UUID, dan harus ada di tabel master_mata_kuliah
-            'id_mk' => ['required', 'uuid', 'exists:master_mata_kuliah,id_mk'],
+            // ID Kursus wajib diisi, format UUID, dan harus ada di tabel master_kursus
+            'id_mk' => ['required', 'uuid', 'exists:master_kursus,id_mk'],
 
             // ID Kelas wajib diisi, format UUID, dan harus ada di tabel master_kelas
             'id_kelas' => ['required', 'uuid', 'exists:master_kelas,id_kelas'],
 
-            // ID Dosen wajib diisi, format UUID, harus ada di tabel pengguna,
+            // ID Pengajar wajib diisi, format UUID, harus ada di tabel pengguna,
             // dan dipastikan role-nya adalah 'Dosen' melalui validasi kustom
             'id_dosen' => [
                 'required',
                 'uuid',
                 'exists:pengguna,id_user',
                 function (string $attribute, mixed $value, \Closure $fail) {
-                    // Cek apakah pengguna dengan id_user ini memiliki role Dosen
                     $pengguna = Pengguna::find($value);
                     if ($pengguna && $pengguna->role !== RolePengguna::Dosen) {
-                        $fail('Pengguna yang dipilih bukan berstatus Dosen.');
+                        $fail('Pengguna yang dipilih bukan berstatus Pengajar.');
                     }
                 },
             ],
-
-            // Semester wajib diisi, bertipe integer, nilai antara 1 sampai 14
-            'semester' => ['required', 'integer', 'min:1', 'max:14'],
-
-            // Nama fakultas wajib diisi, bertipe string, maksimal 255 karakter
-            'fakultas' => ['required', 'string', 'max:255'],
-
-            // Nama program studi wajib diisi, bertipe string, maksimal 255 karakter
-            'prodi' => ['required', 'string', 'max:255'],
-
-            // Tahun ajaran wajib diisi, bertipe string, maksimal 9 karakter (contoh: 2025/2026)
-            'tahun' => ['required', 'string', 'max:9'],
 
             // Jumlah sesi pertemuan wajib diisi, berupa angka minimal 1
             'jumlah_sesi' => ['required', 'integer', 'min:1'],
@@ -79,17 +66,17 @@ class StoreJadwalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'id_mk.required'       => 'Mata kuliah wajib dipilih.',
-            'id_mk.uuid'           => 'Format ID mata kuliah tidak valid.',
-            'id_mk.exists'         => 'Mata kuliah yang dipilih tidak ditemukan.',
+            'id_mk.required'       => 'Kursus wajib dipilih.',
+            'id_mk.uuid'           => 'Format ID kursus tidak valid.',
+            'id_mk.exists'         => 'Kursus yang dipilih tidak ditemukan.',
 
             'id_kelas.required'    => 'Kelas wajib dipilih.',
             'id_kelas.uuid'        => 'Format ID kelas tidak valid.',
             'id_kelas.exists'      => 'Kelas yang dipilih tidak ditemukan.',
 
-            'id_dosen.required'    => 'Dosen wajib dipilih.',
-            'id_dosen.uuid'        => 'Format ID dosen tidak valid.',
-            'id_dosen.exists'      => 'Dosen yang dipilih tidak ditemukan.',
+            'id_dosen.required'    => 'Pengajar wajib dipilih.',
+            'id_dosen.uuid'        => 'Format ID pengajar tidak valid.',
+            'id_dosen.exists'      => 'Pengajar yang dipilih tidak ditemukan.',
 
             'semester.required'    => 'Semester wajib diisi.',
             'semester.integer'     => 'Semester harus berupa angka.',

@@ -60,7 +60,12 @@ class SesiPertemuan extends Model
 
     public function jadwalPerkuliahan()
     {
-        return $this->belongsTo(JadwalPerkuliahan::class, 'id_jadwal', 'id_jadwal');
+        return $this->belongsTo(JadwalKursus::class, 'id_jadwal', 'id_jadwal');
+    }
+
+    public function jadwalKursus()
+    {
+        return $this->belongsTo(JadwalKursus::class, 'id_jadwal', 'id_jadwal');
     }
 
     public function tugas()

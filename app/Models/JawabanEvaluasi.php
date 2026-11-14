@@ -48,10 +48,10 @@ class JawabanEvaluasi extends Model
     }
 
     /**
-     * Relasi ke jadwal perkuliahan
+     * Relasi ke jadwal kursus
      */
     public function jadwal(): BelongsTo
     {
-        return $this->belongsTo(JadwalPerkuliahan::class, 'id_jadwal', 'id_jadwal');
+        return $this->belongsTo(JadwalKursus::class, 'id_jadwal', 'id_jadwal');
     }
 }

@@ -17,7 +17,7 @@ class JawabanEvaluasiController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'id_jadwal' => 'required|uuid|exists:jadwal_perkuliahan,id_jadwal',
+            'id_jadwal' => 'required|uuid|exists:jadwal_kursus,id_jadwal',
             'jawaban' => 'required|array|min:1',
             'jawaban.*.id_pertanyaan' => 'required|uuid|exists:pertanyaan_evaluasi,id_pertanyaan',
             'jawaban.*.skor' => 'nullable|integer|min:1|max:5',
@@ -311,23 +311,20 @@ class JawabanEvaluasiController extends Controller
     }
 
     /**
-     * Get hasil evaluasi anonim khusus untuk Dosen
+     * Get hasil evaluasi anonim khusus untuk Pengajar
      */
     public function getHasilByDosen($id_dosen)
     {
-        // 1. Ambil daftar jadwal (kelas) yang diajar oleh dosen tersebut
-        $jadwal = DB::table('jadwal_perkuliahan')
-            ->join('master_mata_kuliah', 'jadwal_perkuliahan.id_mk', '=', 'master_mata_kuliah.id_mk')
-            ->join('master_kelas', 'jadwal_perkuliahan.id_kelas', '=', 'master_kelas.id_kelas')
-            ->where('jadwal_perkuliahan.id_dosen', $id_dosen)
+        // 1. Ambil daftar jadwal (kelas) yang diajar oleh pengajar tersebut
+        $jadwal = DB::table('jadwal_kursus')
+            ->join('master_kursus', 'jadwal_kursus.id_mk', '=', 'master_kursus.id_mk')
+            ->join('master_kelas', 'jadwal_kursus.id_kelas', '=', 'master_kelas.id_kelas')
+            ->where('jadwal_kursus.id_dosen', $id_dosen)
             ->select(
-                'jadwal_perkuliahan.id_jadwal',
-                'master_mata_kuliah.nama_mk',
-                'master_mata_kuliah.kode_mk',
-                'master_kelas.nama_kelas',
-                'jadwal_perkuliahan.semester',
-                'jadwal_perkuliahan.fakultas',
-                'jadwal_perkuliahan.prodi'
+                'jadwal_kursus.id_jadwal',
+                'master_kursus.nama_mk',
+                'master_kursus.kode_mk',
+                'master_kelas.nama_kelas'
             )
             ->get();
 
@@ -392,9 +389,6 @@ class JawabanEvaluasiController extends Controller
                 'id_jadwal' => $j->id_jadwal,
                 'mata_kuliah' => $j->nama_mk . ' (' . $j->kode_mk . ')',
                 'kelas' => $j->nama_kelas,
-                'semester' => $j->semester,
-                'fakultas' => $j->fakultas,
-                'prodi' => $j->prodi,
                 'rata_rata_keseluruhan' => $rataKeseluruhan ? round($rataKeseluruhan, 2) : 0,
                 'detail_pertanyaan' => $detailPertanyaan,
             ];

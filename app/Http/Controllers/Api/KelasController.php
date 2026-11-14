@@ -26,19 +26,8 @@ class KelasController extends Controller
             ->when($request->query('search'), function ($q, $search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('nama_kelas', 'ilike', "%{$search}%")
-                        ->orWhere('kode_kelas', 'ilike', "%{$search}%")
-                        ->orWhere('fakultas', 'ilike', "%{$search}%")
-                        ->orWhere('prodi', 'ilike', "%{$search}%");
+                        ->orWhere('kode_kelas', 'ilike', "%{$search}%");
                 });
-            })
-            ->when($request->query('tahun_angkatan'), function ($q, $tahun) {
-                $q->where('tahun_angkatan', $tahun);
-            })
-            ->when($request->query('fakultas'), function ($q, $fakultas) {
-                $q->where('fakultas', 'ilike', "%{$fakultas}%");
-            })
-            ->when($request->query('prodi'), function ($q, $prodi) {
-                $q->where('prodi', 'ilike', "%{$prodi}%");
             })
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);

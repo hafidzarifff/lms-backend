@@ -31,8 +31,5 @@ class MasterKelas extends Model
     protected $fillable = [
         'nama_kelas',
         'kode_kelas',
-        'tahun_angkatan',
-        'fakultas',
-        'prodi',
     ];
 }

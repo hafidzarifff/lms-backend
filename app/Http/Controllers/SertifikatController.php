@@ -21,7 +21,7 @@ class SertifikatController extends Controller
         $query = Sertifikat::with([
             'peserta.mahasiswa:id_user,nama_lengkap,nomor_induk,email',
             'peserta.jadwal:id_jadwal,id_mk,id_kelas,id_dosen',
-            'peserta.jadwal.mataKuliah:id_mk,nama_mk,semester',
+            'peserta.jadwal.mataKuliah:id_mk,nama_mk',
             'peserta.jadwal.kelas:id_kelas,nama_kelas',
             'peserta.jadwal.dosen:id_user,nama_lengkap,nomor_induk',
             'template:id_template,nama_template'
@@ -60,8 +60,8 @@ class SertifikatController extends Controller
         $query = \App\Models\PesertaKelas::where('status_kelayakan', 'Disetujui')
             ->with([
                 'mahasiswa:id_user,nama_lengkap,nomor_induk,email',
-                'jadwal:id_jadwal,id_mk,id_kelas,id_dosen,fakultas,prodi',
-                'jadwal.mataKuliah:id_mk,nama_mk,semester',
+                'jadwal:id_jadwal,id_mk,id_kelas,id_dosen',
+                'jadwal.mataKuliah:id_mk,nama_mk',
                 'jadwal.kelas:id_kelas,nama_kelas',
                 'jadwal.dosen:id_user,nama_lengkap,nomor_induk',
                 'sertifikat',
@@ -77,20 +77,6 @@ class SertifikatController extends Controller
             \App\Models\Notifikasi::where('id_user', $user->id_user)
                 ->where('tipe', 'sertifikat')
                 ->update(['is_read' => true]);
-        }
-
-        // Filter by Fakultas
-        if ($request->has('fakultas') && !empty($request->fakultas)) {
-            $query->whereHas('jadwal', function ($q) use ($request) {
-                $q->where('fakultas', $request->fakultas);
-            });
-        }
-
-        // Filter by Program Studi
-        if ($request->has('prodi') && !empty($request->prodi)) {
-            $query->whereHas('jadwal', function ($q) use ($request) {
-                $q->where('prodi', $request->prodi);
-            });
         }
 
         $peserta = $query->paginate($request->get('per_page', 15));

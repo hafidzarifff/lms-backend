@@ -12,7 +12,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::post('/register/dosen', [AuthController::class, 'registerDosen']);
 Route::post('/register/mahasiswa', [AuthController::class, 'registerMahasiswa']);
 Route::get('/public/download', [\App\Http\Controllers\Api\MateriPembelajaranController::class, 'publicDownload']);
-Route::get('/public/mata-kuliah', [\App\Http\Controllers\Api\MahasiswaMataKuliahController::class, 'guestIndex']);
+Route::get('/public/mata-kuliah', [\App\Http\Controllers\Api\PesertaKursusController::class, 'guestIndex']);
 Route::get('/public/sesi-pertemuan/jadwal/{id_jadwal}', [\App\Http\Controllers\SesiPertemuanController::class, 'getByJadwal']);
 
 // Forgot Password (Public)
@@ -53,29 +53,29 @@ Route::middleware('auth:sanctum')->group(function () {
     // Mahasiswa Onboarding
     Route::put('/mahasiswa/onboarding', [ProfileController::class, 'onboarding']);
 
-    // Fitur Verifikasi Dosen (Admin)
-    Route::get('/verifikasi-dosen', [\App\Http\Controllers\Api\VerifikasiDosenController::class, 'index']);
-    Route::put('/verifikasi-dosen/{id}', [\App\Http\Controllers\Api\VerifikasiDosenController::class, 'updateStatus']);
+    // Fitur Verifikasi Pengajar (Admin)
+    Route::get('/verifikasi-dosen', [\App\Http\Controllers\Api\VerifikasiPengajarController::class, 'index']);
+    Route::put('/verifikasi-dosen/{id}', [\App\Http\Controllers\Api\VerifikasiPengajarController::class, 'updateStatus']);
 
-    // Fitur Management Mahasiswa (Admin)
-    Route::post('/mahasiswa', [\App\Http\Controllers\Api\MahasiswaController::class, 'store']);
-    Route::get('/mahasiswa', [\App\Http\Controllers\Api\MahasiswaController::class, 'index']);
+    // Fitur Management Peserta (Admin)
+    Route::post('/mahasiswa', [\App\Http\Controllers\Api\PesertaController::class, 'store']);
+    Route::get('/mahasiswa', [\App\Http\Controllers\Api\PesertaController::class, 'index']);
     
-    // Mahasiswa Dashboard & Mata Kuliah (Harus di atas /mahasiswa/{id} agar tidak tertangkap sebagai parameter ID)
-    Route::get('/mahasiswa/dashboard', [\App\Http\Controllers\Api\MahasiswaDashboardController::class, 'index']);
-    Route::get('/mahasiswa/search', [\App\Http\Controllers\Api\MahasiswaDashboardController::class, 'search']);
-    Route::get('/mahasiswa/mata-kuliah', [\App\Http\Controllers\Api\MahasiswaMataKuliahController::class, 'index']);
-    Route::get('/mahasiswa/jadwal-kelas', [\App\Http\Controllers\Api\MahasiswaDashboardController::class, 'jadwalKelas']);
-    Route::get('/mahasiswa/progress-belajar', [\App\Http\Controllers\Api\MahasiswaDashboardController::class, 'progressBelajar']);
-    Route::get('/mahasiswa/nilai', [\App\Http\Controllers\Api\MahasiswaDashboardController::class, 'nilai']);
+    // Peserta Dashboard & Kursus (Harus di atas /mahasiswa/{id} agar tidak tertangkap sebagai parameter ID)
+    Route::get('/mahasiswa/dashboard', [\App\Http\Controllers\Api\PesertaDashboardController::class, 'index']);
+    Route::get('/mahasiswa/search', [\App\Http\Controllers\Api\PesertaDashboardController::class, 'search']);
+    Route::get('/mahasiswa/mata-kuliah', [\App\Http\Controllers\Api\PesertaKursusController::class, 'index']);
+    Route::get('/mahasiswa/jadwal-kelas', [\App\Http\Controllers\Api\PesertaDashboardController::class, 'jadwalKelas']);
+    Route::get('/mahasiswa/progress-belajar', [\App\Http\Controllers\Api\PesertaDashboardController::class, 'progressBelajar']);
+    Route::get('/mahasiswa/nilai', [\App\Http\Controllers\Api\PesertaDashboardController::class, 'nilai']);
 
-    Route::get('/mahasiswa/{id}', [\App\Http\Controllers\Api\MahasiswaController::class, 'show']);
-    Route::put('/mahasiswa/{id}', [\App\Http\Controllers\Api\MahasiswaController::class, 'update']);
-    Route::delete('/mahasiswa/{id}', [\App\Http\Controllers\Api\MahasiswaController::class, 'destroy']);
+    Route::get('/mahasiswa/{id}', [\App\Http\Controllers\Api\PesertaController::class, 'show']);
+    Route::put('/mahasiswa/{id}', [\App\Http\Controllers\Api\PesertaController::class, 'update']);
+    Route::delete('/mahasiswa/{id}', [\App\Http\Controllers\Api\PesertaController::class, 'destroy']);
 
-    // Fitur Management Dosen (Admin)
-    Route::put('/dosen/{id}', [\App\Http\Controllers\Api\DosenController::class, 'update']);
-    Route::delete('/dosen/{id}', [\App\Http\Controllers\Api\DosenController::class, 'destroy']);
+    // Fitur Management Pengajar (Admin)
+    Route::put('/dosen/{id}', [\App\Http\Controllers\Api\PengajarController::class, 'update']);
+    Route::delete('/dosen/{id}', [\App\Http\Controllers\Api\PengajarController::class, 'destroy']);
 
     // Fitur Management Master Kelas (Admin)
     Route::get('/kelas', [\App\Http\Controllers\Api\KelasController::class, 'index']);
@@ -84,21 +84,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/kelas/{id_kelas}', [\App\Http\Controllers\Api\KelasController::class, 'update']);
     Route::delete('/kelas/{id_kelas}', [\App\Http\Controllers\Api\KelasController::class, 'destroy']);
 
-    // Fitur Management Master Mata Kuliah (Admin)
-    Route::get('/mata-kuliah', [\App\Http\Controllers\Api\MataKuliahController::class, 'index']);
-    Route::get('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\MataKuliahController::class, 'show']);
-    Route::post('/mata-kuliah', [\App\Http\Controllers\Api\MataKuliahController::class, 'store']);
-    Route::put('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\MataKuliahController::class, 'update']);
-    Route::delete('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\MataKuliahController::class, 'destroy']);
+    // Fitur Management Master Kursus (Admin)
+    Route::get('/mata-kuliah', [\App\Http\Controllers\Api\KursusController::class, 'index']);
+    Route::get('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\KursusController::class, 'show']);
+    Route::post('/mata-kuliah', [\App\Http\Controllers\Api\KursusController::class, 'store']);
+    Route::put('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\KursusController::class, 'update']);
+    Route::delete('/mata-kuliah/{id_mk}', [\App\Http\Controllers\Api\KursusController::class, 'destroy']);
 
-    // Fitur Management Jadwal Perkuliahan (Admin)
-    Route::get('/jadwal-perkuliahan', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'index']);
-    Route::get('/jadwal-perkuliahan/grouped', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'grouped']);
-    Route::get('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'show']);
-    Route::post('/jadwal-perkuliahan', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'store']);
-    Route::put('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'update']);
-    Route::put('/jadwal-perkuliahan/{id_jadwal}/akses-bebas', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'toggleAksesBebas']);
-    Route::delete('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalPerkuliahanController::class, 'destroy']);
+    // Fitur Management Jadwal Kursus (Admin)
+    Route::get('/jadwal-perkuliahan', [\App\Http\Controllers\Api\JadwalKursusController::class, 'index']);
+    Route::get('/jadwal-perkuliahan/grouped', [\App\Http\Controllers\Api\JadwalKursusController::class, 'grouped']);
+    Route::get('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalKursusController::class, 'show']);
+    Route::post('/jadwal-perkuliahan', [\App\Http\Controllers\Api\JadwalKursusController::class, 'store']);
+    Route::put('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalKursusController::class, 'update']);
+    Route::put('/jadwal-perkuliahan/{id_jadwal}/akses-bebas', [\App\Http\Controllers\Api\JadwalKursusController::class, 'toggleAksesBebas']);
+    Route::delete('/jadwal-perkuliahan/{id_jadwal}', [\App\Http\Controllers\Api\JadwalKursusController::class, 'destroy']);
 
     // Fitur Peserta Kelas / Enrollment Mahasiswa
     Route::post('/peserta-kelas/enroll', [\App\Http\Controllers\Api\PesertaKelasController::class, 'enroll']);

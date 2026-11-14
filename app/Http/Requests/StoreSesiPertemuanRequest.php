@@ -14,7 +14,7 @@ class StoreSesiPertemuanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_jadwal' => ['required', 'uuid', 'exists:jadwal_perkuliahan,id_jadwal'],
+            'id_jadwal' => ['required', 'uuid', 'exists:jadwal_kursus,id_jadwal'],
             'pertemuan_ke' => ['required', 'integer', 'min:1'],
             'judul_sesi' => ['required', 'string', 'max:100'],
             'tanggal_pelaksanaan' => ['required', 'date', 'after_or_equal:today'],

@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class RegisterDosenRequest extends FormRequest
+class RegisterPengajarRequest extends FormRequest
 {
     /**
      * Menentukan apakah pengguna diizinkan untuk membuat request ini.
@@ -16,7 +16,7 @@ class RegisterDosenRequest extends FormRequest
     }
 
     /**
-     * Aturan validasi untuk registrasi Dosen.
+     * Aturan validasi untuk registrasi Pengajar.
      */
     public function rules(): array
     {
@@ -41,10 +41,10 @@ class RegisterDosenRequest extends FormRequest
             'nama_lengkap.string'   => 'Nama lengkap harus berupa teks.',
             'nama_lengkap.max'      => 'Nama lengkap maksimal 255 karakter.',
 
-            // NIDN
-            'nidn.required' => 'NIDN wajib diisi.',
-            'nidn.string'   => 'NIDN harus berupa teks.',
-            'nidn.unique'   => 'NIDN sudah terdaftar dalam sistem.',
+            // NIDN / Nomor Induk
+            'nidn.required' => 'NIDN / Nomor Induk wajib diisi.',
+            'nidn.string'   => 'NIDN / Nomor Induk harus berupa teks.',
+            'nidn.unique'   => 'NIDN / Nomor Induk sudah terdaftar dalam sistem.',
 
             // Email
             'email.required' => 'Email wajib diisi.',

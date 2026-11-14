@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class RegisterMahasiswaRequest extends FormRequest
+class RegisterPesertaRequest extends FormRequest
 {
     /**
      * Menentukan apakah pengguna diizinkan untuk membuat request ini.
@@ -16,7 +16,7 @@ class RegisterMahasiswaRequest extends FormRequest
     }
 
     /**
-     * Aturan validasi untuk registrasi Mahasiswa.
+     * Aturan validasi untuk registrasi Peserta.
      */
     public function rules(): array
     {
@@ -38,8 +38,8 @@ class RegisterMahasiswaRequest extends FormRequest
     {
         return [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-            'npm.required'          => 'NPM wajib diisi.',
-            'npm.unique'            => 'NPM sudah terdaftar.',
+            'npm.required'          => 'NPM / Nomor Induk wajib diisi.',
+            'npm.unique'            => 'NPM / Nomor Induk sudah terdaftar.',
             'email.required'        => 'Email wajib diisi.',
             'email.unique'          => 'Email sudah terdaftar.',
             'password.required'     => 'Password wajib diisi.',
