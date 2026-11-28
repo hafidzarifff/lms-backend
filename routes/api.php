@@ -27,8 +27,9 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 Route::get('/sso/callback', [EportalSsoController::class, 'callback']);
 Route::post('/sso/mobile-login', [EportalSsoController::class, 'mobileLogin'])->middleware('throttle:5,1');
 
-// Public Template Sertifikat Background (CORS enabled for Canvas drawing)
+// Public Template Sertifikat Background & Logo (CORS enabled for Canvas drawing)
 Route::get('/template-sertifikat/{id_template}/download-background', [\App\Http\Controllers\TemplateSertifikatController::class, 'downloadBackground']);
+Route::get('/template-sertifikat/logos/{id_logo}/download', [\App\Http\Controllers\TemplateSertifikatController::class, 'downloadLogo']);
 
 // Public Verifikasi Sertifikat
 Route::get('/sertifikat/verify/{nomor_sertifikat}', [\App\Http\Controllers\SertifikatController::class, 'verify'])->where('nomor_sertifikat', '.*');
@@ -239,6 +240,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // ============================================================
     Route::get('/template-sertifikat', [\App\Http\Controllers\TemplateSertifikatController::class, 'index']);
     Route::get('/template-sertifikat/aktif', [\App\Http\Controllers\TemplateSertifikatController::class, 'getAktif']);
+    Route::get('/template-sertifikat/logos', [\App\Http\Controllers\TemplateSertifikatController::class, 'getLogos']);
+    Route::post('/template-sertifikat/logos', [\App\Http\Controllers\TemplateSertifikatController::class, 'uploadLogo']);
+    Route::delete('/template-sertifikat/logos/{id_logo}', [\App\Http\Controllers\TemplateSertifikatController::class, 'deleteLogo']);
     Route::get('/template-sertifikat/{id_template}', [\App\Http\Controllers\TemplateSertifikatController::class, 'show']);
     Route::post('/template-sertifikat', [\App\Http\Controllers\TemplateSertifikatController::class, 'store']);
     Route::put('/template-sertifikat/{id_template}', [\App\Http\Controllers\TemplateSertifikatController::class, 'update']);
